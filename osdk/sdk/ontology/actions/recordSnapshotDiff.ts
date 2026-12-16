@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordSnapshotDiff {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    columnReorderDetected: {
+      displayName: 'ColumnReorderDetected';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    diffSummary: {
-      displayName: 'DiffSummary';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    diffTimestamp: {
-      displayName: 'DiffTimestamp';
+    diffFilePath: {
+      displayName: 'DiffFilePath';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,29 +53,47 @@ export namespace recordSnapshotDiff {
       nullable: false;
       type: 'string';
     };
-    fromSnapshotId: {
-      displayName: 'FromSnapshotId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    rowDelta: {
-      displayName: 'RowDelta';
+    newSnapshotId: {
+      displayName: 'NewSnapshotId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    oldSnapshotId: {
+      displayName: 'OldSnapshotId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rowsAdded: {
+      displayName: 'RowsAdded';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    toSnapshotId: {
-      displayName: 'ToSnapshotId';
+    rowsRemoved: {
+      displayName: 'RowsRemoved';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +110,16 @@ export namespace recordSnapshotDiff {
   };
 
   /**
-   * Computes and stores the structural and data-level differences between two energy snapshots, including column order changes and row deltas.
+   * Record measured structural and value differences between two consecutive energy snapshots.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly columnReorderDetected: ActionParam.PrimitiveType<'boolean'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly diffSummary: ActionParam.PrimitiveType<'string'>;
-
-    readonly diffTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly diffFilePath?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +127,19 @@ export namespace recordSnapshotDiff {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fromSnapshotId: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly rowDelta?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly newSnapshotId: ActionParam.PrimitiveType<'string'>;
 
-    readonly toSnapshotId: ActionParam.PrimitiveType<'string'>;
+    readonly oldSnapshotId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rowsAdded?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly rowsRemoved?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace recordSnapshotDiff {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Computes and stores the structural and data-level differences between two energy snapshots, including column order changes and row deltas.
+     * Record measured structural and value differences between two consecutive energy snapshots.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordSnapshotDiff.Params,
@@ -132,29 +164,33 @@ export namespace recordSnapshotDiff {
 }
 
 /**
- * Computes and stores the structural and data-level differences between two energy snapshots, including column order changes and row deltas.
+ * Record measured structural and value differences between two consecutive energy snapshots.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} columnReorderDetected
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} diffSummary
- * @param {ActionParam.PrimitiveType<"timestamp">} [diffTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [diffFilePath]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fromSnapshotId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [rowDelta]
- * @param {ActionParam.PrimitiveType<"string">} toSnapshotId
+ * @param {ActionParam.PrimitiveType<"string">} newSnapshotId
+ * @param {ActionParam.PrimitiveType<"string">} oldSnapshotId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [rowsAdded]
+ * @param {ActionParam.PrimitiveType<"integer">} [rowsRemoved]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordSnapshotDiff extends ActionDefinition<recordSnapshotDiff.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordSnapshotDiff';
-    description: 'Computes and stores the structural and data-level differences between two energy snapshots, including column order changes and row deltas.';
+    description: 'Record measured structural and value differences between two consecutive energy snapshots.';
     displayName: 'Record Snapshot Diff';
     modifiedEntities: {
       SnapshotDiff: {

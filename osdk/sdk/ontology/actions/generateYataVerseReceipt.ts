@@ -8,11 +8,17 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace generateYataverseReceipt {
+export namespace generateYataVerseReceipt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contentHash: {
-      displayName: 'ContentHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentId: {
+      displayName: 'ContentId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,26 +47,38 @@ export namespace generateYataverseReceipt {
       nullable: false;
       type: 'string';
     };
+    fileSizeBytes: {
+      displayName: 'FileSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    issuedAt: {
+      displayName: 'IssuedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    receiptTimestamp: {
-      displayName: 'ReceiptTimestamp';
-      multiplicity: false;
-      nullable: false;
       type: 'timestamp';
     };
-    targetFilePath: {
-      displayName: 'TargetFilePath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    storagePath: {
+      displayName: 'StoragePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,13 +95,21 @@ export namespace generateYataverseReceipt {
       nullable: false;
       type: 'string';
     };
+    verificationPassed: {
+      displayName: 'VerificationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Creates a new receipt record under storage/yataverse-receipts/ attesting to the content hash of a raw file at the time of capture.
+   * Issue a content-addressable receipt binding a file's CID to its storage path and integrity proof.
    */
   export interface Params {
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,59 +119,69 @@ export namespace generateYataverseReceipt {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly receiptTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetFilePath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly storagePath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new receipt record under storage/yataverse-receipts/ attesting to the content hash of a raw file at the time of capture.
+     * Issue a content-addressable receipt binding a file's CID to its storage path and integrity proof.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: generateYataverseReceipt.Params,
+      args: generateYataVerseReceipt.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<generateYataverseReceipt.Params>,
+      args: ReadonlyArray<generateYataVerseReceipt.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a new receipt record under storage/yataverse-receipts/ attesting to the content hash of a raw file at the time of capture.
+ * Issue a content-addressable receipt binding a file's CID to its storage path and integrity proof.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contentHash
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} receiptTimestamp
- * @param {ActionParam.PrimitiveType<"string">} targetFilePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} storagePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [verificationPassed]
  */
-export interface generateYataverseReceipt extends ActionDefinition<generateYataverseReceipt.Signatures> {
+export interface generateYataVerseReceipt extends ActionDefinition<generateYataVerseReceipt.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'generateYataverseReceipt';
-    description: 'Creates a new receipt record under storage/yataverse-receipts/ attesting to the content hash of a raw file at the time of capture.';
+    apiName: 'generateYataVerseReceipt';
+    description: "Issue a content-addressable receipt binding a file's CID to its storage path and integrity proof.";
     displayName: 'Generate YataVerse Receipt';
     modifiedEntities: {
       YataVerseReceipt: {
@@ -153,23 +189,23 @@ export interface generateYataverseReceipt extends ActionDefinition<generateYatav
         modified: false;
       };
     };
-    parameters: generateYataverseReceipt.ParamsDefinition;
-    rid: 'ri.action.generate-yataverse-receipt';
+    parameters: generateYataVerseReceipt.ParamsDefinition;
+    rid: 'ri.action.generate-yata-verse-receipt';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'generate-yataverse-receipt';
+    unsanitizedApiName: 'generate-yata-verse-receipt';
 
-    signatures: generateYataverseReceipt.Signatures;
+    signatures: generateYataVerseReceipt.Signatures;
   };
-  apiName: 'generateYataverseReceipt';
+  apiName: 'generateYataVerseReceipt';
   type: 'action';
-  unsanitizedApiName: 'generate-yataverse-receipt';
+  unsanitizedApiName: 'generate-yata-verse-receipt';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const generateYataverseReceipt: generateYataverseReceipt = {
-  apiName: 'generateYataverseReceipt',
+export const generateYataVerseReceipt: generateYataVerseReceipt = {
+  apiName: 'generateYataVerseReceipt',
   type: 'action',
-  unsanitizedApiName: 'generate-yataverse-receipt',
+  unsanitizedApiName: 'generate-yata-verse-receipt',
   osdkMetadata: $osdkMetadata,
 };

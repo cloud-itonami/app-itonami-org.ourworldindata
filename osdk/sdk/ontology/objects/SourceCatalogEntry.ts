@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EnergySnapshot } from './EnergySnapshot.js';
 import type { YataVerseReceipt } from './YataVerseReceipt.js';
-import type { CidManifestEntry } from './CidManifestEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +18,34 @@ import type {
 
 export namespace SourceCatalogEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
     | 'licenseTerms'
-    | 'registeredDate'
-    | 'sha256Hash'
+    | 'ontologyVerificationState'
+    | 'rawFilePath'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
     | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly manifestEntries: CidManifestEntry.ObjectSet;
-    readonly receipts: YataVerseReceipt.ObjectSet;
     readonly snapshot: $SingleLinkAccessor<EnergySnapshot>;
+    readonly yataVerseReceipts: YataVerseReceipt.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,12 +73,6 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -84,15 +85,33 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Hash'
+     *   display name: 'RawFilePath'
      */
-    readonly sha256Hash: $PropType['string'] | undefined;
+    readonly rawFilePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +160,7 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     strictProps: SourceCatalogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceCatalogEntry';
-    description: 'A registered entry in the source catalog (raw/source-catalog.edn) documenting provenance, URL, and checksum for a raw data file.';
+    description: 'A registered provenance record for a raw data file, including upstream URL and SHA-256 digest.';
     displayName: 'Source Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -150,20 +169,25 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      manifestEntries: $ObjectMetadata.Link<CidManifestEntry, true>;
-      receipts: $ObjectMetadata.Link<YataVerseReceipt, true>;
       snapshot: $ObjectMetadata.Link<EnergySnapshot, false>;
+      yataVerseReceipts: $ObjectMetadata.Link<YataVerseReceipt, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +215,6 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +227,33 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredDate'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Hash'
+       *   display name: 'RawFilePath'
        */
-      sha256Hash: $PropertyDef<'string', 'nullable', 'single'>;
+      rawFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

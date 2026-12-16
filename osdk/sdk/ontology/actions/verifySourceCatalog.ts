@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySourceCatalog {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,12 +41,6 @@ export namespace verifySourceCatalog {
       nullable: false;
       type: 'string';
     };
-    filePath: {
-      displayName: 'FilePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,14 +53,32 @@ export namespace verifySourceCatalog {
       nullable: true;
       type: 'string';
     };
-    registeredDate: {
-      displayName: 'RegisteredDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rawFilePath: {
+      displayName: 'RawFilePath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sha256Hash: {
-      displayName: 'Sha256Hash';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sha256Digest: {
+      displayName: 'Sha256Digest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,11 @@ export namespace verifySourceCatalog {
   };
 
   /**
-   * Recomputes SHA-256 hashes for all registered entries and flags any unregistered files under raw/ as verification failures.
+   * Recompute SHA-256 digests for all catalog entries and flag any unregistered files under raw/.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,15 +117,19 @@ export namespace verifySourceCatalog {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filePath: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly licenseTerms?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registeredDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sha256Hash: ActionParam.PrimitiveType<'string'>;
+    readonly rawFilePath: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sha256Digest: ActionParam.PrimitiveType<'string'>;
 
     readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace verifySourceCatalog {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recomputes SHA-256 hashes for all registered entries and flags any unregistered files under raw/ as verification failures.
+     * Recompute SHA-256 digests for all catalog entries and flag any unregistered files under raw/.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySourceCatalog.Params,
@@ -132,21 +156,24 @@ export namespace verifySourceCatalog {
 }
 
 /**
- * Recomputes SHA-256 hashes for all registered entries and flags any unregistered files under raw/ as verification failures.
+ * Recompute SHA-256 digests for all catalog entries and flag any unregistered files under raw/.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} [licenseTerms]
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredDate]
- * @param {ActionParam.PrimitiveType<"string">} sha256Hash
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} rawFilePath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sha256Digest
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace verifySourceCatalog {
 export interface verifySourceCatalog extends ActionDefinition<verifySourceCatalog.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySourceCatalog';
-    description: 'Recomputes SHA-256 hashes for all registered entries and flags any unregistered files under raw/ as verification failures.';
+    description: 'Recompute SHA-256 digests for all catalog entries and flag any unregistered files under raw/.';
     displayName: 'Verify Source Catalog';
     modifiedEntities: {
       SourceCatalogEntry: {

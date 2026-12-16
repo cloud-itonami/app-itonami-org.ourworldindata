@@ -1,6 +1,6 @@
 export {
   approveMigrationDecision,
-  generateYataverseReceipt,
+  generateYataVerseReceipt,
   recordSnapshotDiff,
   registerSourceCatalogEntry,
   verifySourceCatalog,
@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CidManifestEntry,
   EnergySnapshot,
+  RepositoryAnchor,
   MigrationDecision,
+  SekaiShushuDomain,
   SnapshotDiff,
   SourceCatalogEntry,
   YataVerseReceipt,

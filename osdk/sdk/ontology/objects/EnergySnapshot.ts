@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
 import type { SnapshotDiff } from './SnapshotDiff.js';
 import type { MigrationDecision } from './MigrationDecision.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +21,37 @@ import type {
 
 export namespace EnergySnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'captureDate'
     | 'columnCount'
-    | 'columnOrderChanged'
     | 'createdAt'
+    | 'csvPath'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'grapherSlug'
     | 'isCurrentVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly diffs: SnapshotDiff.ObjectSet;
-    readonly migrationDecisions: MigrationDecision.ObjectSet;
-    readonly sourceEntries: SourceCatalogEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly diff: $SingleLinkAccessor<SnapshotDiff>;
+    readonly governingDecision: $SingleLinkAccessor<MigrationDecision>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceCatalogEntries: SourceCatalogEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,15 +67,15 @@ export namespace EnergySnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'ColumnOrderChanged'
-     */
-    readonly columnOrderChanged: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CsvPath'
+     */
+    readonly csvPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,6 +112,18 @@ export namespace EnergySnapshot {
      *   display name: 'IsCurrentVersion'
      */
     readonly isCurrentVersion: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +166,7 @@ export interface EnergySnapshot extends $ObjectTypeDefinition {
     strictProps: EnergySnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EnergySnapshot';
-    description: 'A point-in-time capture of a Grapher dataset from ourworldindata.org, representing the raw electricity production data by source.';
+    description: 'A point-in-time capture of OWID electricity production by source, stored as a DataLad dataset file.';
     displayName: 'Energy Snapshot';
     icon: {
       type: 'blueprint';
@@ -150,20 +175,28 @@ export interface EnergySnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diffs: $ObjectMetadata.Link<SnapshotDiff, true>;
-      migrationDecisions: $ObjectMetadata.Link<MigrationDecision, true>;
-      sourceEntries: $ObjectMetadata.Link<SourceCatalogEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      diff: $ObjectMetadata.Link<SnapshotDiff, false>;
+      governingDecision: $ObjectMetadata.Link<MigrationDecision, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceCatalogEntries: $ObjectMetadata.Link<SourceCatalogEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +212,15 @@ export interface EnergySnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ColumnOrderChanged'
-       */
-      columnOrderChanged: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CsvPath'
+       */
+      csvPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +257,18 @@ export interface EnergySnapshot extends $ObjectTypeDefinition {
        *   display name: 'IsCurrentVersion'
        */
       isCurrentVersion: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

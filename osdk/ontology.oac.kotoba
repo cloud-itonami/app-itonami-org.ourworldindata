@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.owidenergysnapshot.ontology
+(ontology cloud.itonami.owidenergysnapshotpreservation.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-org.ourworldindata")
-  (:iri-base "https://itonami.cloud/ns/owid-energy-snapshot#")
+  (:iri-base "https://itonami.cloud/ns/owid-energy-snapshot-preservation#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :owid-energy-snapshot/EnergySnapshot
+  (class :owid-energy-snapshot-preservation/EnergySnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/grapherSlug :owid-energy-snapshot/captureDate :owid-energy-snapshot/columnCount :owid-energy-snapshot/isCurrentVersion :owid-energy-snapshot/columnOrderChanged])
-    (:invariant "Every EnergySnapshot must have at least one associated SourceCatalogEntry; no snapshot may exist without provenance.")
-    (:meaning "Ensures every EnergySnapshot is linked to at least one SourceCatalogEntry with a valid sourceUrl and sha256Hash, preserving upstream attribu"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/grapherSlug :owid-energy-snapshot-preservation/captureDate :owid-energy-snapshot-preservation/csvPath :owid-energy-snapshot-preservation/columnCount :owid-energy-snapshot-preservation/isCurrentVersion])
+    (:invariant "isCurrentVersion == true implies exists sourceCatalogEntries >= 1")
+    (:meaning "Enforces that every EnergySnapshot must be linked to at least one SourceCatalogEntry before it can be marked as the current version."))
 
-  (class :owid-energy-snapshot/SourceCatalogEntry
+  (class :owid-energy-snapshot-preservation/SourceCatalogEntry
     (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/filePath :owid-energy-snapshot/sourceUrl :owid-energy-snapshot/sha256Hash :owid-energy-snapshot/licenseTerms :owid-energy-snapshot/registeredDate])
-    (:invariant "A SourceCatalogEntry is considered verified only when both a YataVerseReceipt and a CidManifestEntry exist with matching content hashes.")
-    (:meaning "Enforces that every SourceCatalogEntry has a corresponding YataVerseReceipt and CidManifestEntry, forming a verifiable integrity chain."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/rawFilePath :owid-energy-snapshot-preservation/sourceUrl :owid-energy-snapshot-preservation/sha256Digest :owid-energy-snapshot-preservation/licenseTerms :owid-energy-snapshot-preservation/registeredAt])
+    (:invariant "isFinalized == true implies governingDecision.decisionStatus == 'approved'")
+    (:meaning "Ensures that no snapshot migration is finalized without an approved MigrationDecision."))
 
-  (class :owid-energy-snapshot/YataVerseReceipt
+  (class :owid-energy-snapshot-preservation/MigrationDecision
     (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/targetFilePath :owid-energy-snapshot/contentHash :owid-energy-snapshot/receiptTimestamp :owid-energy-snapshot/isVerified])
-    (:invariant "No EnergySnapshot migration may be applied unless a MigrationDecision with decisionStatus 'approved' exists and is linked to that snapshot.")
-    (:meaning "Prevents snapshot migration from proceeding without an approved MigrationDecision, reflecting the owner-judgment requirement stated in the r"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/decisionStatus :owid-energy-snapshot-preservation/decidedBy :owid-energy-snapshot-preservation/decisionDate :owid-energy-snapshot-preservation/rationale :owid-energy-snapshot-preservation/isFinalized])
+    (:invariant "verificationPassed == true implies sourceCatalogEntry.sha256Digest == computedDigest")
+    (:meaning "Guarantees that a YataVerseReceipt is only issued after the source file's SHA-256 matches the catalog entry."))
 
-  (class :owid-energy-snapshot/SnapshotDiff
+  (class :owid-energy-snapshot-preservation/SnapshotDiff
     (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/fromSnapshotId :owid-energy-snapshot/toSnapshotId :owid-energy-snapshot/diffSummary :owid-energy-snapshot/rowDelta :owid-energy-snapshot/diffTimestamp])
-    (:invariant "If columnOrderChanged is true on an EnergySnapshot, any downstream consumer must read columns by name, not by index.")
-    (:meaning "Flags snapshots where column ordering has changed between captures, requiring name-based column reading rather than positional access."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/oldSnapshotId :owid-energy-snapshot-preservation/newSnapshotId :owid-energy-snapshot-preservation/columnReorderDetected :owid-energy-snapshot-preservation/rowsAdded :owid-energy-snapshot-preservation/rowsRemoved :owid-energy-snapshot-preservation/diffFilePath])
+    (:invariant "forall e1, e2 in CidManifestEntry: logicalPath(e1) == logicalPath(e2) and isSuperseded(e1) == false and isSuperseded(e2) == false implies e1")
+    (:meaning "Prevents duplicate active CID bindings for the same logical path in the manifest."))
 
-  (class :owid-energy-snapshot/CidManifestEntry
+  (class :owid-energy-snapshot-preservation/YataVerseReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/filePath :owid-energy-snapshot/contentId :owid-energy-snapshot/fileSizeBytes :owid-energy-snapshot/lastModified])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/contentId :owid-energy-snapshot-preservation/storagePath :owid-energy-snapshot-preservation/fileSizeBytes :owid-energy-snapshot-preservation/issuedAt :owid-energy-snapshot-preservation/verificationPassed])
+    (:invariant "rowsAdded != null implies oldSnapshotId != null and newSnapshotId != null")
+    (:meaning "Requires that a SnapshotDiff record both the old and new snapshot references before measurement results are stored."))
+
+  (class :owid-energy-snapshot-preservation/CidManifestEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :owid-energy-snapshot-preservation/entityId)
+    (:required [:owid-energy-snapshot-preservation/entityId :owid-energy-snapshot-preservation/logicalPath :owid-energy-snapshot-preservation/contentId :owid-energy-snapshot-preservation/manifestVersion :owid-energy-snapshot-preservation/isSuperseded])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An entry in the storage/cid-manifest.edn file mapping file paths to their content identifiers for DataLad integrity tracking."))
+    (:meaning "An entry in the global CID manifest mapping logical paths to content identifiers."))
 
-  (class :owid-energy-snapshot/MigrationDecision
-    (:extends [:kotoba/Resource])
-    (:implements [:owid-energy-snapshot/DomainGovernedArtifact])
-    (:primary-key :owid-energy-snapshot/entityId)
-    (:required [:owid-energy-snapshot/entityId :owid-energy-snapshot/decisionStatus :owid-energy-snapshot/decidedBy :owid-energy-snapshot/rationale :owid-energy-snapshot/decisionDate])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An owner-level decision record governing whether a snapshot migration (e.g. from initial to 2026-11-21 capture) should be applied."))
+  (relation :owid-energy-snapshot-preservation/snapshotHasSourceCatalogEntry
+    (:from :owid-energy-snapshot-preservation/EnergySnapshot)
+    (:to :owid-energy-snapshot-preservation/SourceCatalogEntry)
+    (:foreign-key :owid-energy-snapshot-preservation/entityId))
 
-  (relation :owid-energy-snapshot/snapshotHasSourceEntry
-    (:from :owid-energy-snapshot/EnergySnapshot)
-    (:to :owid-energy-snapshot/SourceCatalogEntry)
-    (:foreign-key :owid-energy-snapshot/entityId))
+  (relation :owid-energy-snapshot-preservation/snapshotDiffComparesSnapshots
+    (:from :owid-energy-snapshot-preservation/SnapshotDiff)
+    (:to :owid-energy-snapshot-preservation/EnergySnapshot)
+    (:foreign-key :owid-energy-snapshot-preservation/entityId))
 
-  (relation :owid-energy-snapshot/snapshotHasDiff
-    (:from :owid-energy-snapshot/EnergySnapshot)
-    (:to :owid-energy-snapshot/SnapshotDiff)
-    (:foreign-key :owid-energy-snapshot/entityId))
+  (relation :owid-energy-snapshot-preservation/migrationDecisionGovernsSnapshot
+    (:from :owid-energy-snapshot-preservation/MigrationDecision)
+    (:to :owid-energy-snapshot-preservation/EnergySnapshot)
+    (:foreign-key :owid-energy-snapshot-preservation/entityId))
 
-  (relation :owid-energy-snapshot/sourceEntryHasReceipt
-    (:from :owid-energy-snapshot/SourceCatalogEntry)
-    (:to :owid-energy-snapshot/YataVerseReceipt)
-    (:foreign-key :owid-energy-snapshot/entityId))
+  (relation :owid-energy-snapshot-preservation/sourceCatalogEntryHasYataVerseReceipt
+    (:from :owid-energy-snapshot-preservation/SourceCatalogEntry)
+    (:to :owid-energy-snapshot-preservation/YataVerseReceipt)
+    (:foreign-key :owid-energy-snapshot-preservation/entityId))
 
-  (relation :owid-energy-snapshot/sourceEntryHasManifestEntry
-    (:from :owid-energy-snapshot/SourceCatalogEntry)
-    (:to :owid-energy-snapshot/CidManifestEntry)
-    (:foreign-key :owid-energy-snapshot/entityId))
+  (relation :owid-energy-snapshot-preservation/yataVerseReceiptBoundToCidManifestEntry
+    (:from :owid-energy-snapshot-preservation/YataVerseReceipt)
+    (:to :owid-energy-snapshot-preservation/CidManifestEntry)
+    (:foreign-key :owid-energy-snapshot-preservation/entityId))
 
-  (relation :owid-energy-snapshot/snapshotHasMigrationDecision
-    (:from :owid-energy-snapshot/EnergySnapshot)
-    (:to :owid-energy-snapshot/MigrationDecision)
-    (:foreign-key :owid-energy-snapshot/entityId))
+  (cross-relation :owid-energy-snapshot-preservation/owidEnergySnapshotPreservationToRepositoryAnchor
+    (:from :owid-energy-snapshot-preservation/EnergySnapshot)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :owid-energy-snapshot-preservation/repositoryAnchorId))
 
-  (action :owid-energy-snapshot/register-source-catalog-entry
-    (:target :owid-energy-snapshot/SourceCatalogEntry)
+  (cross-relation :owid-energy-snapshot-preservation/owidEnergySnapshotPreservationToCanonicalParent
+    (:from :owid-energy-snapshot-preservation/EnergySnapshot)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :owid-energy-snapshot-preservation/canonicalTargetId))
+
+  (action :owid-energy-snapshot-preservation/register-source-catalog-entry
+    (:target :owid-energy-snapshot-preservation/SourceCatalogEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds a new file path, source URL, and SHA-256 checksum to the source catalog, ensuring provenance is tracked for every raw data file."))
+    (:meaning "Register a new raw data file in the source catalog with its upstream URL and SHA-256 digest."))
 
-  (action :owid-energy-snapshot/verify-source-catalog
-    (:target :owid-energy-snapshot/SourceCatalogEntry)
+  (action :owid-energy-snapshot-preservation/verify-source-catalog
+    (:target :owid-energy-snapshot-preservation/SourceCatalogEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recomputes SHA-256 hashes for all registered entries and flags any unregistered files under raw/ as verification failures."))
+    (:meaning "Recompute SHA-256 digests for all catalog entries and flag any unregistered files under raw/."))
 
-  (action :owid-energy-snapshot/record-snapshot-diff
-    (:target :owid-energy-snapshot/SnapshotDiff)
+  (action :owid-energy-snapshot-preservation/approve-migration-decision
+    (:target :owid-energy-snapshot-preservation/MigrationDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Computes and stores the structural and data-level differences between two energy snapshots, including column order changes and row deltas."))
+    (:meaning "Owner approval of a pending snapshot migration, transitioning status from draft to approved."))
 
-  (action :owid-energy-snapshot/approve-migration-decision
-    (:target :owid-energy-snapshot/MigrationDecision)
+  (action :owid-energy-snapshot-preservation/record-snapshot-diff
+    (:target :owid-energy-snapshot-preservation/SnapshotDiff)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a draft migration decision to approved status, authorizing the owner to apply the snapshot migration."))
+    (:meaning "Record measured structural and value differences between two consecutive energy snapshots."))
 
-  (action :owid-energy-snapshot/generate-yataverse-receipt
-    (:target :owid-energy-snapshot/YataVerseReceipt)
+  (action :owid-energy-snapshot-preservation/generate-yata-verse-receipt
+    (:target :owid-energy-snapshot-preservation/YataVerseReceipt)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new receipt record under storage/yataverse-receipts/ attesting to the content hash of a raw file at the time of capture."))
+    (:meaning "Issue a content-addressable receipt binding a file's CID to its storage path and integrity proof."))
 
 )
