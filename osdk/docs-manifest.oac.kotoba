@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-org.ourworldindata
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.owidenergysnapshotpreservation.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-org.ourworldindata")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1108)
+    (:md/sha256 "5290328be4ae1617f3e1da8224d5837386b04723623c3c2581ffc8d4e207696c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "annex-poc/README.md")
+    (:md/role :readme)
+    (:md/bytes 2965)
+    (:md/sha256 "20785119ae126d7188ec947b275db3cdf741cb4ad0cb2d4a69a69a698ba2cf91"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "storage/yataverse-receipts/README.md")
+    (:md/role :readme)
+    (:md/bytes 1328)
+    (:md/sha256 "4789bace5f5aef76c4ea5cb86450f9973d35308b321ae69d332337be6b7f4997"))
+
+)

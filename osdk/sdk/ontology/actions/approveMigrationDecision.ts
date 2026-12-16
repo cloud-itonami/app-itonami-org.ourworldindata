@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveMigrationDecision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -26,7 +32,7 @@ export namespace approveMigrationDecision {
     decisionDate: {
       displayName: 'DecisionDate';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     decisionStatus: {
@@ -59,10 +65,28 @@ export namespace approveMigrationDecision {
       nullable: false;
       type: 'string';
     };
+    isFinalized: {
+      displayName: 'IsFinalized';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     rationale: {
       displayName: 'Rationale';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,14 +104,16 @@ export namespace approveMigrationDecision {
   };
 
   /**
-   * Transitions a draft migration decision to approved status, authorizing the owner to apply the snapshot migration.
+   * Owner approval of a pending snapshot migration, transitioning status from draft to approved.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly decidedBy: ActionParam.PrimitiveType<'string'>;
 
-    readonly decisionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly decisionDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly decisionStatus: ActionParam.PrimitiveType<'string'>;
 
@@ -99,7 +125,13 @@ export namespace approveMigrationDecision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly rationale: ActionParam.PrimitiveType<'string'>;
+    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rationale?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace approveMigrationDecision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a draft migration decision to approved status, authorizing the owner to apply the snapshot migration.
+     * Owner approval of a pending snapshot migration, transitioning status from draft to approved.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveMigrationDecision.Params,
@@ -124,28 +156,32 @@ export namespace approveMigrationDecision {
 }
 
 /**
- * Transitions a draft migration decision to approved status, authorizing the owner to apply the snapshot migration.
+ * Owner approval of a pending snapshot migration, transitioning status from draft to approved.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} decidedBy
- * @param {ActionParam.PrimitiveType<"timestamp">} [decisionDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} decisionDate
  * @param {ActionParam.PrimitiveType<"string">} decisionStatus
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [rationale]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveMigrationDecision extends ActionDefinition<approveMigrationDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveMigrationDecision';
-    description: 'Transitions a draft migration decision to approved status, authorizing the owner to apply the snapshot migration.';
+    description: 'Owner approval of a pending snapshot migration, transitioning status from draft to approved.';
     displayName: 'Approve Migration Decision';
     modifiedEntities: {
       MigrationDecision: {

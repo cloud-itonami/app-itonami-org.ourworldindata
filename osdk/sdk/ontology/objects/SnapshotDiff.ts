@@ -17,24 +17,40 @@ import type {
 
 export namespace SnapshotDiff {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'columnReorderDetected'
     | 'createdAt'
-    | 'diffSummary'
-    | 'diffTimestamp'
+    | 'diffFilePath'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fromSnapshotId'
     | 'governanceStatus'
-    | 'rowDelta'
-    | 'toSnapshotId'
+    | 'newSnapshotId'
+    | 'oldSnapshotId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rowsAdded'
+    | 'rowsRemoved'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly snapshot: $SingleLinkAccessor<EnergySnapshot>;
+    readonly comparedSnapshots: EnergySnapshot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ColumnReorderDetected'
+     */
+    readonly columnReorderDetected: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +60,9 @@ export namespace SnapshotDiff {
     /**
      *   property status: active
      *
-     *   display name: 'DiffSummary'
+     *   display name: 'DiffFilePath'
      */
-    readonly diffSummary: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DiffTimestamp'
-     */
-    readonly diffTimestamp: $PropType['timestamp'] | undefined;
+    readonly diffFilePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +84,45 @@ export namespace SnapshotDiff {
     /**
      *   property status: active
      *
-     *   display name: 'FromSnapshotId'
-     */
-    readonly fromSnapshotId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowDelta'
+     *   display name: 'NewSnapshotId'
      */
-    readonly rowDelta: $PropType['integer'] | undefined;
+    readonly newSnapshotId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ToSnapshotId'
+     *   display name: 'OldSnapshotId'
      */
-    readonly toSnapshotId: $PropType['string'] | undefined;
+    readonly oldSnapshotId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RowsAdded'
+     */
+    readonly rowsAdded: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RowsRemoved'
+     */
+    readonly rowsRemoved: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SnapshotDiff extends $ObjectTypeDefinition {
     strictProps: SnapshotDiff.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SnapshotDiff';
-    description: 'A recorded diff between two snapshots, stored as DIFF.edn, capturing structural and data-level changes.';
+    description: 'Measured structural and value differences between two consecutive snapshots.';
     displayName: 'Snapshot Diff';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface SnapshotDiff extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      snapshot: $ObjectMetadata.Link<EnergySnapshot, false>;
+      comparedSnapshots: $ObjectMetadata.Link<EnergySnapshot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ColumnReorderDetected'
+       */
+      columnReorderDetected: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +207,9 @@ export interface SnapshotDiff extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DiffSummary'
+       *   display name: 'DiffFilePath'
        */
-      diffSummary: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DiffTimestamp'
-       */
-      diffTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      diffFilePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +231,45 @@ export interface SnapshotDiff extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FromSnapshotId'
-       */
-      fromSnapshotId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowDelta'
+       *   display name: 'NewSnapshotId'
        */
-      rowDelta: $PropertyDef<'integer', 'nullable', 'single'>;
+      newSnapshotId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToSnapshotId'
+       *   display name: 'OldSnapshotId'
        */
-      toSnapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      oldSnapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RowsAdded'
+       */
+      rowsAdded: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RowsRemoved'
+       */
+      rowsRemoved: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

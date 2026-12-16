@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
+import type { CidManifestEntry } from './CidManifestEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,40 @@ import type {
 
 export namespace YataVerseReceipt {
   export type PropertyKeys =
-    | 'contentHash'
+    | 'canonicalTargetId'
+    | 'contentId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'receiptTimestamp'
-    | 'targetFilePath'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'storagePath'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationPassed';
 
   export interface Links {
-    readonly sourceEntry: $SingleLinkAccessor<SourceCatalogEntry>;
+    readonly cidManifestEntries: CidManifestEntry.ObjectSet;
+    readonly sourceCatalogEntry: $SingleLinkAccessor<SourceCatalogEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentId'
+     */
+    readonly contentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +79,39 @@ export namespace YataVerseReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'FileSizeBytes'
+     */
+    readonly fileSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IssuedAt'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly receiptTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetFilePath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetFilePath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoragePath'
+     */
+    readonly storagePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +124,12 @@ export namespace YataVerseReceipt {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationPassed'
+     */
+    readonly verificationPassed: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +160,7 @@ export interface YataVerseReceipt extends $ObjectTypeDefinition {
     strictProps: YataVerseReceipt.StrictProps;
     requiredProps: 'entityId';
     apiName: 'YataVerseReceipt';
-    description: 'A receipt record stored under storage/yataverse-receipts/ that attests to the integrity and content-hash of a raw file at capture time.';
+    description: "A content-addressable receipt binding a file's CID to its storage location and integrity proof.";
     displayName: 'YataVerse Receipt';
     icon: {
       type: 'blueprint';
@@ -139,13 +169,14 @@ export interface YataVerseReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceEntry: $ObjectMetadata.Link<SourceCatalogEntry, false>;
+      cidManifestEntries: $ObjectMetadata.Link<CidManifestEntry, true>;
+      sourceCatalogEntry: $ObjectMetadata.Link<SourceCatalogEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +185,15 @@ export interface YataVerseReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentId'
+       */
+      contentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +221,39 @@ export interface YataVerseReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FileSizeBytes'
+       */
+      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IssuedAt'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      receiptTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetFilePath'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoragePath'
+       */
+      storagePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +266,12 @@ export interface YataVerseReceipt extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationPassed'
+       */
+      verificationPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.YataVerseReceipt';
     status: 'ACTIVE';
